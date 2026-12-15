@@ -1,37 +1,21 @@
-# Calculator
+# Calculator for Cutefish
 
-A simple calculator for Cutefish Desktop, and nothing more: + − × ÷ and
-percentages on a keypad you can also drive from the keyboard, with the last
-calculations above the one you are typing.
+A native C++20 calculator for Cutefish Desktop. It uses Cutefish Toolkit and offers Basic, Scientific, Programmer, and unit conversion modes, with calculation history in Basic and Scientific.
 
-<img src="screenshots/calculator.png" alt="Calculator" width="371">
+This independent development version builds on the upstream [Cutefish Calculator](https://github.com/cutefishos/calculator) source and uses a separate application ID and package name, `cutefish-calculator-next`, for side-by-side testing.
 
-## Dependencies
+## Build and test
 
-Calculator uses cutefish-toolkit; GoogleTest for the tests.
+On Debian 13 or CutefishOS, install a C++20 compiler, CMake, Ninja, Gettext, Cutefish Toolkit with its development files, and GoogleTest.
 
 ```sh
-sudo apt install cmake libgtest-dev
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
 ```
 
-## Build and install
-
-```sh
-mkdir build
-cd build
-cmake -DCMAKE_INSTALL_PREFIX=/usr ..
-make
-sudo make install
-```
-
-## Tests
-
-```sh
-cmake -DBUILD_TESTING=ON ..
-make
-ctest --output-on-failure
-```
+On a Cutefish Wayland session, launch the executable with `./build/cutefish-calculator-next`. The desktop launcher uses the stock Calculator theme icon.
 
 ## License
 
-BSD-3-Clause; see [LICENSE](LICENSE).
+BSD-3-Clause. See [LICENSE](LICENSE) and the attribution in individual files.

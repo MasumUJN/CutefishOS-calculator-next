@@ -21,6 +21,7 @@ public:
     // The keys: the digits, "00", ".", the operators + − × ÷, "%", "=" and these.
     static constexpr std::string_view Clear = "CLEAR";
     static constexpr std::string_view Backspace = "BACKSPACE";
+    static constexpr std::string_view Sign = "SIGN";
 
     // What a key does to the expression, by what it ends with:
     // - an operator on an empty expression follows a 0, replaces an operator
@@ -30,20 +31,35 @@ public:
     // - a point is 0. where a number starts, and nothing in a number with one;
     // - % follows a number only, once;
     // - = needs an expression that does not end with an operator;
-    // - Clear empties the expression, or the history when it is empty.
+    // - Clear empties the expression.
     // Keys that do nothing there are ignored.
     void press(std::string_view key);
     const std::string& expression() const { return m_expression; }
+    const std::string& completedOperation() const { return m_operation; }
 
     // The result as shown, or nothing when the expression has none. Adds
     // "expression = result" to the history unless the two are the same. An
     // expression that starts with the last result shown goes on from its
     // full value, so 1 ÷ 3 = then × 3 gives 1.
     std::optional<std::string> calculate(const std::string& expression);
+    bool showingResult() const { return m_showingResult; }
     const Evaluator::Result& lastResult() const { return m_lastResult; }
 
-    const std::vector<std::string>& history() const { return m_history; }
+    struct HistoryEntry
+    {
+        std::string expression;
+        std::string result;
+        std::string day;
+        bool scientific;
+        bool degrees;
+    };
+    const std::vector<HistoryEntry>& history() const { return m_history; }
     void clearHistory();
+    void removeHistoryEntry(size_t index);
+    void recordHistory(const std::string& expression, const std::string& result, bool scientific = false,
+                       bool degrees = true);
+    void recallExpression(const std::string& expression);
+    static std::string currentHistoryDay();
 
     static std::string format(const Decimal& value);
 
@@ -52,11 +68,14 @@ public:
 
 private:
     std::string m_expression;
+    std::string m_operation;
     // The expression is the result of the last =.
     bool m_showingResult = false;
     Evaluator m_evaluator;
     Evaluator::Result m_lastResult;
-    std::vector<std::string> m_history;
+    std::vector<HistoryEntry> m_history;
     // The last result as shown, and so as it starts an expression that goes on from it.
     std::string m_shownResult;
+    // Expression to append when equals is pressed repeatedly (for example, "+3").
+    std::string m_repeat;
 };

@@ -27,11 +27,11 @@ static int parseArguments(int argc, char** argv, bool* quit)
             return 0;
         }
         if (argument == "-v" || argument == "--version") {
-            std::printf("cutefish-calculator %s\n", CALCULATOR_VERSION);
+            std::printf("cutefish-calculator-next %s\n", CALCULATOR_VERSION);
             *quit = true;
             return 0;
         }
-        std::fprintf(stderr, "Unknown option '%s'.\n", argument.substr(argument.find_first_not_of('-')).c_str());
+        std::fprintf(stderr, "Unknown option '%s'.\n", argument.c_str());
         *quit = true;
         return 1;
     }
@@ -46,8 +46,8 @@ int main(int argc, char** argv)
         return status;
 
     ui::Application app(argc, argv);
-    app.setApplicationId("cutefish-calculator");
-    i18n::setDomain("cutefish-calculator");
+    app.setApplicationId("org.cutefish.CalculatorNext");
+    i18n::setDomain(CALCULATOR_I18N_DOMAIN);
     for (const auto& [name, svg] : embeddedIcons())
         ui::Icon::registerGlyph(std::string(name), std::string(svg));
 

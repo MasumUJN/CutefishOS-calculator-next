@@ -3,33 +3,39 @@
 
 #pragma once
 
+#include "calculator.h"
 #include "ui/scroll_view.h"
 
-#include <string>
-#include <vector>
+#include <functional>
+#include <memory>
 
 class HistoryRows;
 
-// The calculations so far, one a row, right-aligned and dimmed, kept
-// scrolled to the latest.
+namespace cutefish::ui {
+class Menu;
+}
+
 class HistoryView : public cutefish::ui::ScrollView
 {
 public:
-    // Rows the window keeps in sight above the expression.
-    static constexpr int VisibleRows = 2;
-
     HistoryView();
+    ~HistoryView() override;
 
-    // A row's height: its text with the large spacing above and below.
-    static double rowHeight();
-
-    void setEntries(const std::vector<std::string>& entries);
+    void setEntries(const std::vector<Calculator::HistoryEntry>& entries);
     size_t count() const;
+    void clearSelection();
+
+    std::function<void(size_t)> onRecall;
+    std::function<void(size_t, bool expression)> onCopy;
+    std::function<void(size_t)> onDelete;
 
 protected:
     void layout() override;
 
 private:
     HistoryRows* m_rows;
-    bool m_scrollToEnd = false;
+    std::unique_ptr<cutefish::ui::Menu> m_menu;
+    std::optional<size_t> m_selected;
+    bool m_scrollToTop = false;
+    bool m_scrollToSelection = false;
 };

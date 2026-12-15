@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(cutefish-calculator VERSION 1.0 LANGUAGES CXX)
+project(cutefish-calculator-next VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,9 @@ add_library(calculator-engine STATIC
     src/calculator.cpp
     src/decimal.cpp
     src/evaluator.cpp
+    src/scientific_evaluator.cpp
+    src/programmer_engine.cpp
+    src/conversion_engine.cpp
 )
 target_include_directories(calculator-engine PUBLIC src)
 
@@ -33,6 +36,8 @@ add_custom_command(OUTPUT ${CALCULATOR_EMBEDDED}
 
 add_library(calculator-ui STATIC
     src/ui/calculatorwindow.cpp
+    src/ui/conversionview.cpp
+    src/ui/programmerview.cpp
     src/ui/colors.cpp
     src/ui/expressionfield.cpp
     src/ui/historyview.cpp
@@ -42,14 +47,16 @@ add_library(calculator-ui STATIC
 target_include_directories(calculator-ui PUBLIC src src/ui)
 target_link_libraries(calculator-ui PUBLIC calculator-engine Cutefish::Toolkit)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
-target_compile_definitions(${PROJECT_NAME} PRIVATE CALCULATOR_VERSION="${PROJECT_VERSION}")
-target_link_libraries(${PROJECT_NAME} PRIVATE calculator-ui)
+add_executable(cutefish-calculator-next src/main.cpp)
+target_compile_definitions(cutefish-calculator-next PRIVATE
+    CALCULATOR_VERSION="${PROJECT_VERSION}"
+    CALCULATOR_I18N_DOMAIN="${PROJECT_NAME}")
+target_link_libraries(cutefish-calculator-next PRIVATE calculator-ui)
 
-install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS cutefish-calculator-next RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-cutefish_add_translations(cutefish-calculator SOURCES src DESKTOP_FILES cutefish-calculator.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cutefish-calculator.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+cutefish_add_translations(${PROJECT_NAME} SOURCES src DESKTOP_FILES cutefish-calculator-next.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cutefish-calculator-next.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

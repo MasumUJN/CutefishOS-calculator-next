@@ -23,7 +23,7 @@ enum class CalculatorColor : uint16_t {
     OperatorKeyRim,
     OperatorKeyHovered,
     OperatorKeyPressed,
-    // The = key.
+    // Arithmetic and equals.
     AccentKey,
     AccentKeyRim,
     AccentKeyHovered,
@@ -32,8 +32,12 @@ enum class CalculatorColor : uint16_t {
     InactiveAccentKey,
     InactiveAccentKeyRim,
     KeyShadow,
-    // The glow under the = key.
-    AccentKeyShadow,
+    HistoryBackground,
+    HistoryDivider,
+    HistorySelected,
+    SecondaryText,
+    ErrorText,
+    HistoryDelete,
 };
 
 void addCalculatorColors(cutefish::ui::ColorMixer& mixer, const cutefish::ui::Theme& theme);

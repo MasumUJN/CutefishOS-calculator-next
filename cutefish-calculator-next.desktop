@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Calculator Next
+Comment=Native Cutefish calculator preview
+Exec=cutefish-calculator-next
+Icon=accessories-calculator
+Terminal=false
+Type=Application
+Categories=Utility;Calculator;
+Keywords=Math;Arithmetic;Cutefish;
+StartupNotify=true
+StartupWMClass=org.cutefish.CalculatorNext

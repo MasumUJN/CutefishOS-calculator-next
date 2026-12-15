@@ -4,6 +4,7 @@
 #pragma once
 
 #include "calculator.h"
+#include "scientific_evaluator.h"
 
 #include "base/signal.h"
 #include "ui/window.h"
@@ -11,6 +12,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 
 class ExpressionField;
@@ -23,16 +25,22 @@ class Menu;
 struct KeyEvent;
 }
 
-// The calculator's window: the history and the expression above the keypad.
+// The calculator's window: the history alongside the expression and keypad.
 class CalculatorWindow
 {
 public:
     static constexpr double HeaderHeight = 40;
-    static constexpr double Width = 280;
-    static constexpr double ExpressionHeight = 40;
+    // The Basic footprint measured from the stock calculator.
+    static constexpr double BasicWidth = 280;
+    static constexpr double BasicHeight = 501;
+    static constexpr double ScientificWidth = 720;
+    static constexpr double HistoryWidth = 174;
+    static constexpr double ExpressionHeight = 64;
 
-    // Fixed: the history's visible rows, the expression and the keypad at the width.
+    // Preferred window sizes for Basic, Scientific and the optional sidebar.
     static cutefish::ui::SizeF size();
+    static cutefish::ui::SizeF size(bool scientific);
+    static cutefish::ui::SizeF size(bool scientific, bool historyVisible);
 
     CalculatorWindow();
     ~CalculatorWindow();
@@ -49,6 +57,17 @@ public:
     void paste(const std::string& text);
     void pasteClipboard();
     void clearHistory();
+    void setScientificMode(bool scientific);
+    void setConvertMode();
+    void setProgrammerMode();
+    void setHistoryVisible(bool visible);
+    bool historyVisible() const;
+    cutefish::ui::Window* openModeMenu();
+    void closeModeMenu();
+    bool scientificMode() const { return m_mode == Mode::Scientific; }
+    void setDegrees(bool degrees);
+    void setDecimalPlaces(std::optional<int> places);
+    bool degrees() const { return m_degrees; }
 
     const std::string& expression() const;
     ExpressionField* expressionField() const;
@@ -57,23 +76,43 @@ public:
 
 private:
     class Root;
+    enum class Mode { Basic, Scientific, Convert, Programmer };
+    void setMode(Mode mode);
+    bool convertMode() const { return m_mode == Mode::Convert; }
+    bool programmerMode() const { return m_mode == Mode::Programmer; }
+    bool supportsHistory() const { return m_mode == Mode::Basic || m_mode == Mode::Scientific; }
 
     // A keyboard key holds its keypad key down until it is let go.
     bool keyPress(const cutefish::ui::KeyEvent& event);
     bool keyRelease(const cutefish::ui::KeyEvent& event);
     void releaseKeys();
     // After the expression or the history changed.
-    void update();
+    void update(const char* error = nullptr);
+    void resizeForMode();
     void buildMainMenu();
     void openAbout();
     void retranslate();
 
     Calculator m_calculator;
+    ScientificEvaluator m_scientificEvaluator;
+    std::string m_scientificExpression;
+    std::string m_scientificOperation;
+    std::optional<long double> m_scientificResult;
+    std::optional<int> m_decimalPlaces;
+    Mode m_mode = Mode::Basic;
+    bool m_restoreHistory = false;
+    // Where a new entry replaces an evaluated result or a recalled operand.
+    std::optional<size_t> m_scientificReplaceOnNumber;
+    bool m_scientificSecondFunctions = false;
+    bool m_degrees = true;
     cutefish::ui::Window m_window;
     Root* m_root;
     std::unique_ptr<cutefish::ui::Menu> m_mainMenu;
+    std::unique_ptr<cutefish::ui::Menu> m_modeMenu;
     std::unique_ptr<cutefish::ui::AboutDialog> m_about;
     // The keypad keys held down from the keyboard, by the keyboard key.
     std::map<uint64_t, std::string> m_heldKeys;
     cutefish::base::Subscription m_languageChanged;
+    // Releasing this token invalidates outstanding clipboard replies.
+    std::shared_ptr<const int> m_pasteSession;
 };

@@ -26,4 +26,5 @@ public:
     }
 
     cutefish::ui::TestDriver driver{m_window.window(), [](const std::string& message) { ADD_FAILURE() << message; }};
+    CalculatorWindow& app() { return m_window; }
 };

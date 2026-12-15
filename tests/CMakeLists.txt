@@ -10,6 +10,9 @@ add_executable(calculator-logic-tests
     logic/calculator_test.cpp
     logic/decimal_test.cpp
     logic/evaluator_test.cpp
+    logic/scientific_test.cpp
+    logic/programmer_test.cpp
+    logic/conversion_test.cpp
 )
 target_link_libraries(calculator-logic-tests PRIVATE calculator-engine GTest::gtest)
 gtest_discover_tests(calculator-logic-tests PROPERTIES LABELS logic)
@@ -19,6 +22,8 @@ add_executable(calculator-scenario-tests
     scenarios/keyboard_test.cpp
     scenarios/keypad_test.cpp
     scenarios/menu_test.cpp
+    scenarios/scientific_mode_test.cpp
+    scenarios/programmer_mode_test.cpp
 )
 target_link_libraries(calculator-scenario-tests PRIVATE calculator-ui GTest::gtest)
 # The application tests group every running copy of these binaries.

@@ -18,7 +18,11 @@ TEST(CalculatorTest, ResultsAndHistory)
     EXPECT_EQ(calculator.calculate("1÷0"), std::nullopt);
     EXPECT_EQ(calculator.lastResult().error, Evaluator::Error::DivisionByZero);
     EXPECT_EQ(calculator.calculate(""), std::nullopt);
-    EXPECT_EQ(calculator.history(), (std::vector<std::string>{"1+2 = 3", "7×8 = 56"}));
+    ASSERT_EQ(calculator.history().size(), 2u);
+    EXPECT_EQ(calculator.history().front().expression, "1+2");
+    EXPECT_EQ(calculator.history().front().result, "3");
+    EXPECT_EQ(calculator.history().back().expression, "7×8");
+    EXPECT_EQ(calculator.history().back().result, "56");
     calculator.clearHistory();
     EXPECT_TRUE(calculator.history().empty());
 }
@@ -28,7 +32,8 @@ TEST(CalculatorTest, GoesOnFromTheFullResult)
     Calculator calculator;
     EXPECT_EQ(calculator.calculate("1÷3"), "0.3333333333");
     EXPECT_EQ(calculator.calculate("0.3333333333×3"), "1");
-    EXPECT_EQ(calculator.history().back(), "0.3333333333×3 = 1");
+    EXPECT_EQ(calculator.history().back().expression, "0.3333333333×3");
+    EXPECT_EQ(calculator.history().back().result, "1");
     // More digits after it make another number.
     EXPECT_EQ(calculator.calculate("2÷3"), "0.6666666667");
     EXPECT_EQ(calculator.calculate("0.66666666671×3"), "2.0000000001");
@@ -127,11 +132,43 @@ TEST(CalculatorTest, EqualsAndResults)
     for (const std::string_view key : {"=", "."})
         calculator.press(key);
     EXPECT_EQ(calculator.expression(), "0.");
-    EXPECT_EQ(calculator.history(), (std::vector<std::string>{"7+8 = 15", "15×2 = 30"}));
+    ASSERT_EQ(calculator.history().size(), 2u);
+    EXPECT_EQ(calculator.history().front().result, "15");
+    EXPECT_EQ(calculator.history().back().expression, "15×2");
+    EXPECT_EQ(calculator.history().back().result, "30");
     // A result taken back by backspace is a number to type on.
     for (const std::string_view key : std::initializer_list<std::string_view>{Calculator::Clear, "9", "×", "9", "=", Calculator::Backspace, "1"})
         calculator.press(key);
     EXPECT_EQ(calculator.expression(), "81");
+}
+
+TEST(CalculatorTest, RepeatedEqualsAndSign)
+{
+    Calculator calculator;
+    for (std::string_view key : {"2", "0", "0", "+", "1", "0", "%", "="}) calculator.press(key);
+    EXPECT_EQ(calculator.expression(), "220");
+    calculator.press("=");
+    EXPECT_EQ(calculator.expression(), "242");
+
+    Calculator signedValue;
+    signedValue.press("5");
+    signedValue.press(Calculator::Sign);
+    EXPECT_EQ(signedValue.expression(), "−5");
+    signedValue.press("=");
+    EXPECT_EQ(signedValue.expression(), "-5");
+    signedValue.press(Calculator::Sign);
+    EXPECT_EQ(signedValue.expression(), "5");
+    signedValue.press("=");
+    signedValue.press("=");
+    EXPECT_EQ(signedValue.expression(), "5");
+
+    Calculator negative;
+    negative.press("5");
+    negative.press(Calculator::Sign);
+    negative.press("=");
+    EXPECT_EQ(negative.expression(), "-5");
+    negative.press("=");
+    EXPECT_EQ(negative.expression(), "-5");
 }
 
 TEST(CalculatorTest, ClearKey)
@@ -143,5 +180,37 @@ TEST(CalculatorTest, ClearKey)
     EXPECT_EQ(calculator.expression(), "");
     EXPECT_EQ(calculator.history().size(), 1u);
     calculator.press(Calculator::Clear);
-    EXPECT_TRUE(calculator.history().empty());
+    EXPECT_EQ(calculator.history().size(), 1u);
+}
+
+
+TEST(CalculatorTest, RepeatedEqualsAndSignRespectMultibyteOperators)
+{
+    const auto check = [](std::initializer_list<std::string_view> keys, std::string_view expected) {
+        Calculator calculator;
+        for (const auto key : keys)
+            calculator.press(key);
+        EXPECT_EQ(calculator.expression(), expected);
+    };
+    check({"7", "×", "8", "=", "="}, "448");
+    check({"2", "4", "÷", "2", "=", "="}, "6");
+    check({"3", "−", "2", Calculator::Sign, "="}, "5");
+    check({"3", "−", "2", Calculator::Sign, Calculator::Sign, "="}, "1");
+}
+
+TEST(CalculatorTest, RetypedRoundedResultDoesNotReuseHiddenPrecision)
+{
+    Calculator calculator;
+    for (const std::string_view key : {"1", "÷", "3", "=", "×", "3", "="})
+        calculator.press(key);
+    EXPECT_EQ(calculator.expression(), "1");
+
+    for (const auto key : std::initializer_list<std::string_view>{
+             Calculator::Clear, "1", "÷", "3", "=", Calculator::Clear})
+        calculator.press(key);
+    for (const char digit : std::string_view("0.3333333333"))
+        calculator.press(std::string_view(&digit, 1));
+    for (const std::string_view key : {"×", "3", "="})
+        calculator.press(key);
+    EXPECT_EQ(calculator.expression(), "0.9999999999");
 }
