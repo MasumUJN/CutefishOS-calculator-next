@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <utility>
 
 using namespace cutefish::ui;
@@ -27,12 +28,36 @@ constexpr std::pair<Category, const char*> categories[] = {
     {Category::DataRate, "Data Rate"}, {Category::FuelConsumption, "Fuel Consumption"},
 };
 
-std::string formatted(long double number, bool full = false)
+std::string fullPrecision(long double number)
 {
     char buffer[128];
-    const auto result = full ? std::to_chars(buffer, buffer + sizeof(buffer), number)
-                             : std::to_chars(buffer, buffer + sizeof(buffer), number, std::chars_format::general, 15);
+    const auto result = std::to_chars(buffer, buffer + sizeof(buffer), number);
     return result.ec == std::errc{} ? std::string(buffer, result.ptr) : std::string{};
+}
+
+std::string formattedResult(long double number)
+{
+    constexpr int DecimalPlaces = 4;
+    const auto magnitude = std::abs(number);
+    // Keep very small values visible and very large results short enough to read.
+    const auto notation = magnitude >= 1e7L || (magnitude > 0 && magnitude < 0.00005L)
+        ? std::chars_format::scientific : std::chars_format::fixed;
+    char buffer[128];
+    const auto result = std::to_chars(buffer, buffer + sizeof(buffer), number, notation, DecimalPlaces);
+    if (result.ec != std::errc{})
+        return {};
+
+    char* exponent = std::find(buffer, result.ptr, 'e');
+    char* end = exponent;
+    while (end > buffer && end[-1] == '0')
+        --end;
+    if (end > buffer && end[-1] == '.')
+        --end;
+    if (exponent == result.ptr && end - buffer == 2 && buffer[0] == '-' && buffer[1] == '0')
+        return "0";
+    std::string text(buffer, end);
+    text.append(exponent, result.ptr);
+    return text;
 }
 
 bool numberKey(std::string_view key)
@@ -130,12 +155,12 @@ void ConversionView::press(std::string_view key)
 {
     if (key == "=") {
         if (const auto value = m_evaluator.evaluate(input()).value) {
-            m_entry.recallExpression(formatted(*value, true));
+            m_entry.recallExpression(fullPrecision(*value));
             m_newEntry = true;
         }
     } else if (m_newEntry && key == Calculator::Sign) {
         if (const auto value = m_evaluator.evaluate(input()).value)
-            m_entry.recallExpression(formatted(-*value, true));
+            m_entry.recallExpression(fullPrecision(-*value));
     } else if (input().size() < ScientificEvaluator::MaximumExpressionBytes - 3
                || key == Calculator::Clear || key == Calculator::Backspace) {
         pasteKey(key);
@@ -166,7 +191,7 @@ void ConversionView::refresh()
     requestLayout();
     const auto value = m_evaluator.evaluate(input()).value;
     m_converted = value ? ConversionEngine::convert(m_group, *value, source, target) : std::nullopt;
-    m_result = m_converted ? formatted(*m_converted) : std::string{};
+    m_result = m_converted ? formattedResult(*m_converted) : std::string{};
     m_source->setText(input().empty() ? "0" : input());
     m_target->setText(m_result.empty() ? "—" : m_result);
 }
@@ -175,7 +200,7 @@ void ConversionView::swapUnits()
 {
     // Continue from the full converted value, with rounding only in the display.
     if (m_converted) {
-        m_entry.recallExpression(formatted(*m_converted, true));
+        m_entry.recallExpression(fullPrecision(*m_converted));
         m_newEntry = true;
     }
     std::swap(m_sourceUnit, m_targetUnit);

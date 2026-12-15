@@ -248,7 +248,13 @@ TEST(MenuTest, ConvertUsesBasicKeypadAndKeepsCalculatorState)
     EXPECT_EQ(driver.text("convert-input"), "8");
     ASSERT_TRUE(driver.click("convert-to"));
     ASSERT_TRUE(driver.choosePopupItem("mph"));
-    EXPECT_EQ(driver.text("convert-result"), "4.97096953789867");
+    EXPECT_EQ(driver.text("convert-result"), "4.971");
+    ASSERT_TRUE(driver.click("key:CLEAR"));
+    driver.setKeyboardFocus(true);
+    driver.typeKey('2', NoModifier, "2");
+    EXPECT_EQ(driver.text("convert-result"), "1.2427");
+    ASSERT_TRUE(driver.click("convert-swap"));
+    EXPECT_EQ(driver.text("convert-result"), "2");
 
     ASSERT_TRUE(driver.click("calculator-mode-selector"));
     ASSERT_TRUE(driver.choosePopupItem("Basic"));
