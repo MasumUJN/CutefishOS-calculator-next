@@ -2,6 +2,8 @@
 
 Calculator Next is a native C++20 calculator for Cutefish Desktop. It adds Scientific, Programmer, and unit conversion modes to the original Cutefish Calculator. The separate `cutefish-calculator-next` package makes it possible to try both apps side by side.
 
+**Download** [Calculator Next for amd64 (.deb)](https://github.com/MasumUJN/CutefishOS-calculator-next/releases/download/v1.0-preview.1/cutefish-calculator-next-amd64.deb) · [Release notes](https://github.com/MasumUJN/CutefishOS-calculator-next/releases/tag/v1.0-preview.1)
+
 ## Screenshots
 
 | Basic | Convert |
